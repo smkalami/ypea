@@ -42,7 +42,10 @@ q_upper = [400 100 100 100 100];
 tuned_alone_s = [105 9 13 17 21];
 tuned_alone_q = [53 11 14 14 17];
 
-demand = demand_scenarios(2026, setup.scenarios, setup);  % common random numbers: the same demand for every policy
+% Python's demand scenarios (NumPy, seeds 2026 and 99), so both languages solve the same problem:
+% (scenario, day, shop)
+data = load(fullfile(fileparts(mfilename("fullpath")), "inventory_data.mat"));
+demand = double(data.demand);  % common random numbers: the same demand for every policy
 
 problem = ypea.Problem( ...
     vars={
@@ -56,7 +59,7 @@ result = ypea.CMAES(pop_size=50, max_nfe=10000).solve(problem, seed=1);
 disp(result.summary())
 
 best = result.best.solution;
-fresh = demand_scenarios(99, 300, setup);  % demand the search has never seen
+fresh = double(data.fresh);  % 300 scenarios the search has never seen
 alone = simulate(tuned_alone_s, tuned_alone_q, fresh, setup);
 found = simulate(best.s, best.q, fresh, setup);
 fprintf("s = %s, Q = %s\n", mat2str(best.s), mat2str(best.q))
@@ -67,24 +70,6 @@ if out ~= ""
     end
     fig = plot_costs(best.s, best.q, "CMA-ES", tuned_alone_s, tuned_alone_q, demand, setup);
     exportgraphics(fig, fullfile(out, "inventory.png"));
-end
-
-function demand = demand_scenarios(seed, scenarios, setup)
-% Daily demand at each shop: (scenario, day, shop).
-%
-% Core MATLAB has no Poisson generator, so this multiplies uniform numbers until the product
-% drops below exp(-mean) (Knuth's method), which is quick for small means like these.
-generator = ypea.Rng(seed);
-days = setup.warm_up + setup.days;
-limit = repmat(reshape(exp(-setup.mean_demand), 1, 1, []), scenarios, days, 1);
-demand = zeros(size(limit));
-product = generator.random(size(limit));
-active = product > limit;
-while any(active(:))
-    demand(active) = demand(active) + 1;
-    product(active) = product(active) .* generator.random(nnz(active), 1);
-    active = product > limit;
-end
 end
 
 function cost_per_day = simulate(s, q, demand, setup, by_location)

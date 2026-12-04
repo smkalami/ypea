@@ -6,7 +6,7 @@
 % choice come from ordinary least squares, and the score is the Bayesian information criterion
 % (BIC), which rewards a good fit and charges for every extra term.
 %
-% The data are simulated from a seed with a known true model of five terms (see true_system):
+% The data were simulated (in Python, from a seed) with a known true model of five terms (see true_system):
 %
 %     y(t) = 0.7 y(t-1) + u(t-1) - u(t-2) + 0.3 y(t-1) u(t-1) - 0.2 y(t-2)^2 + noise
 %
@@ -20,17 +20,10 @@ if ~exist("out", "var")
     out = "";
 end
 
-n_estimation = 500;  % samples to fit the model
-n_validation = 300;  % new samples to test it
-noise = 0.05;
-
-% the data, generated from a seed: estimation first, then validation
-generator = ypea.Rng(21);
-data = struct();
-data.u_estimation = slow_input(generator, n_estimation);
-data.y_estimation = true_system(data.u_estimation, noise * generator.standard_normal(n_estimation, 1));
-data.u_validation = slow_input(generator, n_validation);
-data.y_validation = true_system(data.u_validation, noise * generator.standard_normal(n_validation, 1));
+% the data: 500 samples to fit the model, then 300 new samples to test it. These are Python's
+% data (NumPy, seed 21), made by slow_input and true_system with noise of standard deviation 0.05,
+% so both languages solve the same problem.
+data = load(fullfile(fileparts(mfilename("fullpath")), "system_identification_data.mat"));
 
 lags = [2 3];
 budgets = [1000 3000];
