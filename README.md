@@ -180,6 +180,11 @@ The same library is also available for Python, with the same algorithms, setting
 based in MATLAB and 0 based in Python, and each language uses its own random numbers, so the same
 seed gives different runs.
 
+## Author
+
+YPEA was created and is maintained by Mostapha Kalami Heris
+([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)).
+
 ## Citing
 
 If YPEA helps your research, please cite it:
