@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use YPEA in your research, please cite it as below."
+title: "YPEA: Yarpiz Evolutionary Algorithms for MATLAB"
+type: software
+authors:
+  - family-names: "Kalami Heris"
+    given-names: "Mostapha"
+    orcid: "https://orcid.org/0000-0002-2425-3796"
+version: 2.0.0
+date-released: 2026-12-04
+license: MIT
+doi: "10.5281/zenodo.24840979"
+repository-code: "https://github.com/smkalami/ypea"
+keywords:
+  - optimization
+  - metaheuristics
+  - evolutionary algorithms
+  - swarm intelligence
+  - MATLAB
+references:
+  - type: software
+    title: "Yarpiz Evolutionary Algorithms Toolbox for MATLAB (YPEA)"
+    authors:
+      - family-names: "Kalami Heris"
+        given-names: "Mostapha"
+    version: "1.1"
+    year: 2020
+    doi: "10.5281/zenodo.24840980"
+    repository-code: "https://github.com/smkalami/ypea"
+  - type: software
+    title: "YPEA: Yarpiz Evolutionary Algorithms for Python"
+    authors:
+      - family-names: "Kalami Heris"
+        given-names: "Mostapha"
+    version: 1.0.0
+    doi: "10.5281/zenodo.24744973"
+    repository-code: "https://github.com/smkalami/ypea-python"

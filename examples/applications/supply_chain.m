@@ -1,0 +1,159 @@
+% Supply chain network design: which warehouses to open, by cost and by CO2 emissions.
+%
+% A company serves 40 customers from warehouses, and it can open a small or a large warehouse at
+% each of 12 candidate sites, or leave the site closed. Each customer is served by its nearest open
+% warehouse, and a warehouse cannot handle more than its capacity. Some sites run on green energy:
+% they emit less, but cost more to open. The two goals are the total cost (opening plus transport)
+% and the CO2 emissions (transport plus handling), so the answer is a front of trade-offs.
+%
+% The instance is generated from a seed. With 3 choices at 12 sites there are 3^12 = 531 441
+% designs, few enough to check them all: the script finds the exact front by brute force and
+% compares the algorithms with it.
+%
+%     supply_chain                   % solve with NSGA-III and check
+%     out = "plots"; supply_chain    % also save a plot in the folder plots
+
+if ~exist("out", "var")
+    out = "";
+end
+
+n_sites = 12;
+n_customers = 40;
+
+% the instance, generated from a seed
+generator = ypea.Rng(7);
+sites = generator.uniform(0, 100, n_sites, 2);  % positions in km
+customers = generator.uniform(0, 100, n_customers, 2);
+chain = struct();
+chain.demand = generator.integers(10, 60, n_customers, 1);  % units per day
+green = generator.random(1, n_sites) < 0.4;  % sites with green energy
+
+% (customers, sites)
+chain.distance = sqrt((customers(:, 1) - sites(:, 1)').^2 + (customers(:, 2) - sites(:, 2)').^2);
+
+% by size: 0 closed, 1 small, 2 large (positions 1, 2 and 3 of these tables)
+chain.opening_cost = [0 500 900];  % per day
+chain.capacity = [0 400 1000];  % units per day
+green_premium = 1.5;  % green sites cost 50 percent more to open
+chain.premium = ones(1, n_sites);
+chain.premium(green) = green_premium;
+chain.handling_co2 = 0.4 * ones(1, n_sites);  % kg of CO2 per unit handled at each site
+chain.handling_co2(green) = 0.05;
+chain.transport_cost = 0.1;  % per unit and km
+chain.transport_co2 = 0.002;  % kg per unit and km
+
+problem = ypea.Problem( ...
+    vars=ypea.Integer("size", shape=n_sites, lb=0, ub=2), ...
+    objective=@(sol) design_objective(sol, chain), ...
+    outputs=2, ...
+    n_obj=2, ...
+    vectorized=true, ...
+    name="supply chain");
+result = ypea.NSGAIII(max_nfe=20000, space="native").solve(problem, seed=1);
+disp(result.summary())
+
+true_front = exact_front(chain);
+fprintf("exact front: %d designs, found %d\n", size(true_front, 1), ...
+    points_found(result.front.obj_values, true_front))
+if out ~= ""
+    if ~isfolder(out)
+        mkdir(out);
+    end
+    fig = plot_front(result, true_front);
+    exportgraphics(fig, fullfile(out, "supply-chain.png"));
+end
+
+function [cost, co2, excess] = cost_and_co2(site_size, chain)
+% Cost, CO2 and capacity excess of a batch of designs: site_size has one row per design.
+[n, n_sites] = size(site_size);
+cost = zeros(n, 1);
+co2 = zeros(n, 1);
+excess = zeros(n, 1);
+for i = 1:n
+    open_sites = find(site_size(i, :) > 0);
+    if isempty(open_sites)  % a design with every site closed serves nobody
+        cost(i) = Inf;
+        co2(i) = Inf;
+        excess(i) = Inf;
+        continue
+    end
+    % each customer goes to its nearest open site
+    [km, nearest] = min(chain.distance(:, open_sites), [], 2);
+    served_by = reshape(open_sites(nearest), [], 1);  % the site of each customer, as a column
+    load = accumarray(served_by, chain.demand, [n_sites, 1])';  % the demand each site handles
+
+    level = site_size(i, :) + 1;  % the position of each size in the tables
+    opening = sum(chain.opening_cost(level) .* chain.premium);
+    transport = sum(km .* chain.demand);  % unit km
+
+    cost(i) = opening + chain.transport_cost * transport;
+    co2(i) = chain.transport_co2 * transport + sum(load .* chain.handling_co2);
+    excess(i) = max(load - chain.capacity(level));  % <= 0 when every site has room
+end
+end
+
+function [f, excess] = design_objective(sol, chain)
+[cost, co2, excess] = cost_and_co2(sol.size, chain);
+f = [cost, co2];
+end
+
+function front = exact_front(chain)
+% The true front, by checking all 3^12 designs. Returns the (cost, CO2) of each front point.
+n_sites = numel(chain.premium);
+count = 3^n_sites;
+values = zeros(0, 2);
+chunk_size = 5000;
+for first = 0:chunk_size:count - 1
+    numbers = (first:min(first + chunk_size, count) - 1)';
+    designs = zeros(numel(numbers), n_sites);  % the digits of each number in base 3
+    for site = n_sites:-1:1
+        designs(:, site) = mod(numbers, 3);
+        numbers = floor(numbers / 3);
+    end
+    [cost, co2, excess] = cost_and_co2(designs, chain);
+    feasible = excess <= 0;
+    values = [values; cost(feasible), co2(feasible)];
+end
+
+% sort by cost, then keep each design that has less CO2 than every cheaper one
+values = sortrows(values, [1 2]);
+front = values(1, :);
+for i = 2:size(values, 1)
+    if values(i, 2) < front(end, 2)
+        front(end + 1, :) = values(i, :);
+    end
+end
+end
+
+function found = points_found(front_values, true_front)
+% How many points of the true front a run found.
+found = 0;
+for i = 1:size(true_front, 1)
+    near = abs(front_values - true_front(i, :)) <= 1e-8 + 1e-5 * abs(true_front(i, :));  % as numpy's isclose
+    if any(all(near, 2))
+        found = found + 1;
+    end
+end
+end
+
+function fig = plot_front(result, true_front)
+values = result.front.obj_values;
+found = points_found(values, true_front);
+fig = figure(Position=[100 100 650 450]);
+ax = axes(fig);
+hold(ax, "on")
+plot(ax, true_front(:, 1), true_front(:, 2), "o", MarkerSize=9, Color=[0.5 0.5 0.5], ...
+    DisplayName="exact front (all designs checked)");
+plot(ax, values(:, 1), values(:, 2), "o", MarkerSize=3.5, Color=[0.12 0.47 0.71], ...
+    MarkerFaceColor=[0.12 0.47 0.71], ...
+    DisplayName=sprintf("%s: %d of %d exact points found", result.algorithm, found, size(true_front, 1)));
+
+[~, cheapest] = min(values(:, 1));
+[~, cleanest] = min(values(:, 2));
+text(ax, values(cheapest, 1), values(cheapest, 2), sprintf("   lowest cost, %.0f kg/day", values(cheapest, 2)));
+text(ax, values(cleanest, 1), values(cleanest, 2), sprintf("lowest CO2, %.0f kg/day   ", values(cleanest, 2)), ...
+    HorizontalAlignment="right", VerticalAlignment="bottom");
+xlabel(ax, "cost per day")
+ylabel(ax, "CO2 per day (kg)")
+legend(ax)
+end
