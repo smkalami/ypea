@@ -6,8 +6,8 @@ authors:
   - family-names: "Kalami Heris"
     given-names: "Mostapha"
     orcid: "https://orcid.org/0000-0002-2425-3796"
-version: 2.0.0
-date-released: 2026-12-04
+version: 2.0.1
+date-released: 2026-12-05
 license: MIT
 doi: "10.5281/zenodo.24840979"
 repository-code: "https://github.com/smkalami/ypea"

@@ -30,7 +30,7 @@ The documentation covers both YPEA for MATLAB and YPEA for Python.
 
 MATLAB R2021a or newer (tested on R2026b). No other toolbox is needed.
 
-- **Toolbox file:** download `ypea-2.0.0.mltbx` from the
+- **Toolbox file:** download `ypea-2.0.1.mltbx` from the
   [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB.
 - **From the source:** clone this repository and add its folder (the one that holds `+ypea`)
   to the path:
@@ -184,12 +184,13 @@ seed gives different runs.
 
 YPEA was created and is maintained by Mostapha Kalami Heris
 ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)).
+Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin.com/in/smkalami), [X](https://x.com/smkalami).
 
 ## Citing
 
 If YPEA helps your research, please cite it:
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.0.0, 2026. https://doi.org/10.5281/zenodo.24840979
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.0.1, 2026. https://doi.org/10.5281/zenodo.24840979
 
 [Citing](https://smkalami.github.io/ypea-docs/citing/) also gives the citation of the Python
 library and of version 1.1.

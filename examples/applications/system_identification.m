@@ -6,7 +6,7 @@
 % choice come from ordinary least squares, and the score is the Bayesian information criterion
 % (BIC), which rewards a good fit and charges for every extra term.
 %
-% The data were simulated (in Python, from a seed) with a known true model of five terms (see true_system):
+% The data (in the data folder) were simulated with a known true model of five terms (see true_system):
 %
 %     y(t) = 0.7 y(t-1) + u(t-1) - u(t-2) + 0.3 y(t-1) u(t-1) - 0.2 y(t-2)^2 + noise
 %
@@ -20,10 +20,17 @@ if ~exist("out", "var")
     out = "";
 end
 
-% the data: 500 samples to fit the model, then 300 new samples to test it. These are Python's
-% data (NumPy, seed 21), made by slow_input and true_system with noise of standard deviation 0.05,
-% so both languages solve the same problem.
-data = load(fullfile(fileparts(mfilename("fullpath")), "system_identification_data.mat"));
+% the data, from the data folder (see its README), the same in Python: 500 samples to fit the
+% model, then 300 new samples to test it. They were made by slow_input and true_system, with noise
+% of standard deviation 0.05.
+folder = fullfile(fileparts(mfilename("fullpath")), "data");
+estimation = readmatrix(fullfile(folder, "system_identification_estimation.csv"), NumHeaderLines=1);  % u, y
+validation = readmatrix(fullfile(folder, "system_identification_validation.csv"), NumHeaderLines=1);
+data = struct();
+data.u_estimation = estimation(:, 1);
+data.y_estimation = estimation(:, 2);
+data.u_validation = validation(:, 1);
+data.y_validation = validation(:, 2);
 
 lags = [2 3];
 budgets = [1000 3000];

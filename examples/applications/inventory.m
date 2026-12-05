@@ -42,10 +42,9 @@ q_upper = [400 100 100 100 100];
 tuned_alone_s = [105 9 13 17 21];
 tuned_alone_q = [53 11 14 14 17];
 
-% Python's demand scenarios (NumPy, seeds 2026 and 99), so both languages solve the same problem:
-% (scenario, day, shop)
-data = load(fullfile(fileparts(mfilename("fullpath")), "inventory_data.mat"));
-demand = double(data.demand);  % common random numbers: the same demand for every policy
+% fixed demand scenarios from the data folder (see its README), the same in Python
+folder = fullfile(fileparts(mfilename("fullpath")), "data");
+demand = read_demand(fullfile(folder, "inventory_demand.csv"));  % common random numbers: the same demand for every policy
 
 problem = ypea.Problem( ...
     vars={
@@ -59,7 +58,7 @@ result = ypea.CMAES(pop_size=50, max_nfe=10000).solve(problem, seed=1);
 disp(result.summary())
 
 best = result.best.solution;
-fresh = double(data.fresh);  % 300 scenarios the search has never seen
+fresh = read_demand(fullfile(folder, "inventory_fresh.csv"));  % 300 scenarios the search has never seen
 alone = simulate(tuned_alone_s, tuned_alone_q, fresh, setup);
 found = simulate(best.s, best.q, fresh, setup);
 fprintf("s = %s, Q = %s\n", mat2str(best.s), mat2str(best.q))
@@ -161,4 +160,14 @@ ylabel(ax, "cost per day")
 title(ax, sprintf("Joint tuning saves %.1f per day on the %d tuning scenarios", ...
     sum(alone) - sum(found), setup.scenarios))
 legend(ax)
+end
+
+function demand = read_demand(file)
+% Daily demand from a data file: one row per scenario and day (scenario, day, then the four
+% shops). Returns (scenario, day, shop).
+rows = readmatrix(file, NumHeaderLines=1);
+demand = zeros(max(rows(:, 1)), max(rows(:, 2)), 4);
+for i = 1:size(rows, 1)
+    demand(rows(i, 1), rows(i, 2), :) = rows(i, 3:6);
+end
 end
