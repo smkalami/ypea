@@ -20,11 +20,11 @@ function p = speed_reducer()
 %   E. Mezura-Montes and C. A. C. Coello, "Useful infeasible solutions in
 %   engineering optimization with evolutionary algorithms", MICAI 2005,
 %   LNAI 3789, 652 to 662.
-x_opt = [3.5, 0.7, 17.0, 7.3, 7.715319911478245, 3.3502146660964467, 5.286654464980222];
+x_opt = [3.500000000000001, 0.7, 17.0, 7.3, 7.7153199114782485, 3.350214666096448, 5.286654464980222];
 info = struct("x_opt", x_opt, "source", "Golinski (1973), Mezura-Montes and Coello (2005)", ...
     "variant", "continuous x3, x5 >= 7.3, eleven constraints");
 p = ypea.Problem(vars=ypea.Real("x", lb=[2.6 0.7 17 7.3 7.3 2.9 5.0], ub=[3.6 0.8 28 8.3 8.3 3.9 5.5]), ...
-    objective=@objective, vectorized=true, outputs=2, name="speed_reducer", optimum=2994.47106614682, info=info);
+    objective=@objective, vectorized=true, outputs=2, name="speed_reducer", optimum=2994.4710661468202, info=info);
 end
 
 function [f, g] = objective(sol)

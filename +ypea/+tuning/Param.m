@@ -44,7 +44,7 @@ classdef Param
                 x = exp(x);
             end
             if obj.kind == "int"
-                v = min(floor(x), obj.high);
+                v = min(max(floor(x), obj.low), obj.high);  % exp(log(low)) can fall just below low
             else
                 v = min(max(str2double(sprintf("%.4g", x)), obj.low), obj.high);  % 4 significant digits read well in papers
             end

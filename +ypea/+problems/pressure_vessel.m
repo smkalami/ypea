@@ -30,12 +30,12 @@ function p = pressure_vessel(varargin)
 o = ypea.internal.parse_args(varargin, "mixed", struct("mixed", true), "ypea.problems.pressure_vessel");
 source = "Sandgren (1990), Kannan and Kramer (1994)";
 if o.mixed
-    x_opt = struct("thickness", [13 7], "x", [42.09844559585492, 176.63659584243936]);
+    x_opt = struct("thickness", [13 7], "x", [42.09844559585492, 176.63659584243945]);
     vars = {ypea.Integer("thickness", shape=2, lb=1, ub=99), ypea.Real("x", shape=2, lb=10, ub=200)};
     info = struct("x_opt", x_opt, "source", source, ...
         "variant", "mixed, thicknesses in multiples of 0.0625, four constraints");
     p = ypea.Problem(vars=vars, objective=@mixed_objective, vectorized=true, outputs=2, ...
-        name="pressure_vessel", optimum=6059.714335048434, info=info);
+        name="pressure_vessel", optimum=6059.714335048436, info=info);
 else
     x_opt = [0.7781686413751053, 0.3846491626279018, 40.31961872409872, 200.0];
     info = struct("x_opt", x_opt, "source", source, "variant", "continuous, four constraints");

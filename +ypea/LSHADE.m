@@ -63,7 +63,7 @@ classdef LSHADE < ypea.internal.HistoryDE
         function n = planned_size(obj)
             %PLANNED_SIZE Population size the linear reduction gives at the current point of the run.
             if ~isempty(obj.max_nfe)
-                progress_ = obj.nfe / obj.max_nfe;
+                progress_ = (obj.nfe - obj.nfe0) / obj.max_nfe;
             else
                 progress_ = obj.iter / obj.planned_iterations(obj.n_init);
             end

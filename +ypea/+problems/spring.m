@@ -15,11 +15,11 @@ function p = spring()
 %   Reference: J. S. Arora, Introduction to Optimum Design, McGraw-Hill,
 %   1989. A. D. Belegundu, "A study of mathematical programming methods for
 %   structural optimization", PhD thesis, University of Iowa, 1982.
-x_opt = [0.051689060909504585, 0.3567177356312907, 11.288965995978813];
+x_opt = [0.05168906090950479, 0.35671773563129294, 11.288965995978879];
 info = struct("x_opt", x_opt, "source", "Belegundu (1982), Arora (1989)", ...
     "variant", "continuous N, four constraints");
 p = ypea.Problem(vars=ypea.Real("x", lb=[0.05 0.25 2], ub=[2 1.3 15]), objective=@objective, ...
-    vectorized=true, outputs=2, name="spring", optimum=0.012665232788319181, info=info);
+    vectorized=true, outputs=2, name="spring", optimum=0.012665232788319424, info=info);
 end
 
 function [f, g] = objective(sol)

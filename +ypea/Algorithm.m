@@ -69,6 +69,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
         hist = zeros(0, 6)
         stop_request = ""
         t0 = []            % clock reading when the run (or stage) started
+        nfe0 = 0           % evaluations already used when the run (or stage) started: progress counts from here
         clock = []         % the run's ypea.internal.Clock
         watching = false   % a stage of a memetic run keeps its best row in watch_best
         watch_best = []
@@ -237,7 +238,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             %PROGRESS Fraction of the run used before the current iteration, from 0 to 1.
             parts = [];
             if ~isempty(obj.max_nfe)
-                parts(end + 1) = obj.nfe / obj.max_nfe;
+                parts(end + 1) = (obj.nfe - obj.nfe0) / obj.max_nfe;
             end
             if ~isempty(obj.iter_limit)
                 parts(end + 1) = (obj.iter - 1) / max(obj.iter_limit - 1, 1);
@@ -324,6 +325,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             st.stop_request = "";
             st.clock = obj.clock;
             st.t0 = obj.clock.read();
+            st.nfe0 = obj.evaluator.nfe;  % progress and schedules count from the start of the stage
             st.x0_codes = [];
             st.watching = watching;
             st.watch_best = [];
@@ -577,6 +579,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             obj.stop_request = "";
             obj.clock = clock;
             obj.t0 = clock.read();
+            obj.nfe0 = 0;
             obj.event_count = 0;
             obj.delivered = delivered;
             if ~iscell(callbacks)
