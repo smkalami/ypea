@@ -32,6 +32,6 @@ references:
     authors:
       - family-names: "Kalami Heris"
         given-names: "Mostapha"
-    version: 1.0.0
-    doi: "10.5281/zenodo.24744973"
+    version: 1.0.1
+    doi: "10.5281/zenodo.24910103"
     repository-code: "https://github.com/smkalami/ypea-python"
