@@ -73,7 +73,7 @@ classdef MOEAD < ypea.Algorithm
         theta = 5
         crossover = []
         mutation = []
-        space = "encoded"
+        space = "auto"
         operators = []
         update = "steady"
         max_archive = []
@@ -186,7 +186,8 @@ classdef MOEAD < ypea.Algorithm
             obj.neighborhood = order(:, 1:t);
             sbx = ypea.operators.SBX(prob=1);
             pm = ypea.operators.PolynomialMutation();
-            if string(obj.space) == "native"
+            obj.space_used = ypea.operators.resolve_space(obj, obj.problem);
+            if obj.space_used == "native"
                 [obj.cross_, obj.mutate_] = ypea.operators.native_variation(obj.problem, obj.operators, ...
                     obj.crossover, obj.mutation, @(a, b, r) sbx.apply(a, b, r), @(a, r) pm.apply(a, r));
             else

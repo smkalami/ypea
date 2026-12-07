@@ -52,7 +52,7 @@ classdef SPEA2 < ypea.Algorithm
         archive_size = []
         crossover = []
         mutation = []
-        space = "encoded"
+        space = "auto"
         operators = []
         max_archive = []
     end
@@ -143,7 +143,8 @@ classdef SPEA2 < ypea.Algorithm
         function initialize(obj)
             sbx = ypea.operators.SBX();
             pm = ypea.operators.PolynomialMutation();
-            if string(obj.space) == "native"
+            obj.space_used = ypea.operators.resolve_space(obj, obj.problem);
+            if obj.space_used == "native"
                 [obj.cross_, obj.mutate_] = ypea.operators.native_variation(obj.problem, obj.operators, ...
                     obj.crossover, obj.mutation, @(a, b, r) sbx.apply(a, b, r), @(a, r) pm.apply(a, r));
             else

@@ -92,20 +92,43 @@ classdef Report < handle
 
         function v = values(obj, label, problem, metric)
             %VALUES Final values of the runs of one algorithm on one problem, a column.
+            %   The value of a single-objective run is that of its best feasible
+            %   solution. A run that found no feasible solution gets the worst value
+            %   (infinite), so it loses every comparison, and tables count it in a
+            %   "Feasible" row.
             if nargin < 4
                 metric = "error";
             end
             key = obj.key(problem, metric);
             recs = obj.records(label, problem);
             v = zeros(numel(recs), 1);
+            worst = Inf;
+            if ~obj.smaller_is_better(problem, metric)
+                worst = -Inf;
+            end
+            opt = [];
+            if key == "error"
+                opt = num(obj.problem_meta(char(problem)).optimum);
+            end
             for k = 1:numel(recs)
                 r = recs{k};
                 if any(key == ["igd", "hypervolume"])
                     v(k) = num(r.indicators.(key));
+                    continue
+                end
+                best = r.result.best;
+                if num(best.violation) > 0  % under the penalty rule a feasible solution may still exist
+                    best = [];
+                    if isfield(r.result, "best_feasible")
+                        best = r.result.best_feasible;
+                    end
+                end
+                if isempty(best)
+                    v(k) = worst;
                 elseif key == "error"
-                    v(k) = num(r.result.error);
+                    v(k) = abs(num(best.obj_value) - opt);
                 else
-                    v(k) = num(r.result.best.obj_value);
+                    v(k) = num(best.obj_value);
                 end
             end
             if key == "error"

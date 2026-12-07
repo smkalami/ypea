@@ -19,6 +19,9 @@ classdef Evaluator < handle
 
     properties (Constant)
         SCALING_SAMPLE = 20  % fewest solutions the scales of the constraints are taken from
+        % a largest first violation below this counts as none, so a constraint that the first
+        % solutions miss only by rounding does not get a tiny scale (and a huge weight) for the run
+        MIN_SCALE = 1e-9
     end
 
     properties
@@ -370,10 +373,10 @@ classdef Evaluator < handle
         end
 
         function s = scales(P)
-            % scale of each constraint: its largest finite violation, or 1 if that is 0
+            % scale of each constraint: its largest finite violation, or 1 if that is below MIN_SCALE
             P(~isfinite(P)) = 0;
             s = max(P, [], 1);
-            s(s <= 0) = 1;
+            s(s < ypea.internal.Evaluator.MIN_SCALE) = 1;
         end
     end
 end

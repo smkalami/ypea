@@ -220,6 +220,10 @@ classdef Experiment < handle
             %TASKS Every run of the experiment: label, algorithm, problem, run, seed,
             %   checkpoints, settings, key and file path.
             tasks = {};
+            models = cell(1, numel(obj.problems));  % the fingerprint of each problem's model, computed once
+            for q = 1:numel(obj.problems)
+                models{q} = ypea.experiment.store.model_fingerprint(obj.problems{q});
+            end
             for a = 1:numel(obj.labels)
                 label = obj.labels(a);
                 alg = obj.algs{a};
@@ -229,10 +233,11 @@ classdef Experiment < handle
                 end
                 for q = 1:numel(obj.problems)
                     p = obj.problems{q};
+                    model = models{q};
                     for i = 0:obj.runs - 1
                         [s, seed_info] = obj.run_seed(label, p.name, i);
                         settings = struct("algorithm", class(alg), "params", alg.params(), "problem", p.name, ...
-                            "max_nfe", obj.max_nfe, "max_iter", obj.max_iter, ...
+                            "model", model, "max_nfe", obj.max_nfe, "max_iter", obj.max_iter, ...
                             "seed", seed_info, "run", i, "checkpoints", nfe);
                         ind = obj.indicators{q};
                         if ~isempty(ind)  % several objectives only, so single-objective keys stay the same

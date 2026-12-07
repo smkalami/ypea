@@ -70,6 +70,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
         stop_request = ""
         t0 = []            % clock reading when the run (or stage) started
         nfe0 = 0           % evaluations already used when the run (or stage) started: progress counts from here
+        space_used = ""    % the search space a "space" setting resolved to in this run, or ""
         clock = []         % the run's ypea.internal.Clock
         watching = false   % a stage of a memetic run keeps its best row in watch_best
         watch_best = []
@@ -326,6 +327,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             st.clock = obj.clock;
             st.t0 = obj.clock.read();
             st.nfe0 = obj.evaluator.nfe;  % progress and schedules count from the start of the stage
+            st.space_used = "";
             st.x0_codes = [];
             st.watching = watching;
             st.watch_best = [];
@@ -580,6 +582,7 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             obj.clock = clock;
             obj.t0 = clock.read();
             obj.nfe0 = 0;
+            obj.space_used = "";
             obj.event_count = 0;
             obj.delivered = delivered;
             if ~iscell(callbacks)
@@ -736,6 +739,9 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
             end
             result.front = front_;
             result.extra = obj.result_extra();
+            if obj.space_used ~= ""  % the search space a "space" setting resolved to
+                result.extra.space = obj.space_used;
+            end
             result.best_feasible = best_feasible_;
             result.evaluations = evaluations;
             result.constraint_scale = ev.constraint_scale;

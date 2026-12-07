@@ -25,13 +25,16 @@ classdef NSGAII < ypea.internal.NSGACore
     %                polynomial mutation with the paper's settings,
     %                ypea.operators.PolynomialMutation(eta=20), which changes
     %                each of the n codes with probability 1/n.
-    %   space        "encoded" (the default) applies crossover and mutation to
+    %   space        "auto" (the default) chooses "native" when every variable
+    %                is a permutation, selection or partition type, or when
+    %                the operator settings ask for it, and "encoded"
+    %                otherwise. "encoded" applies crossover and mutation to
     %                the [0, 1] codes. "native" applies the native operators
     %                of each variable type. Real variables keep SBX and
     %                polynomial mutation, so a problem with only Real
     %                variables runs exactly as with "encoded".
     %   operators    Native operators per variable name, as in ypea.GA (needs
-    %                space="native").
+    %                space="native" or "auto").
     %   max_archive  Largest size of result.front. Empty (the default) keeps
     %                every non-dominated solution. When there are more, the
     %                most crowded ones are dropped.

@@ -31,8 +31,12 @@ classdef GA < ypea.Algorithm
     %                            favor the best solutions more (default 5).
     %   tournament_size          Number of competitors in tournament selection
     %                            (default 3).
-    %   space                    "encoded" (the default) works on the [0, 1]
-    %                            codes. "native" decodes each variable, applies
+    %   space                    "auto" (the default) chooses "native" when
+    %                            every variable is a permutation, selection or
+    %                            partition type, or when the operator settings
+    %                            ask for it, and "encoded" otherwise.
+    %                            "encoded" works on the [0, 1] codes. "native"
+    %                            decodes each variable, applies
     %                            its native operators (ypea.operators), and
     %                            encodes the children back. Types without
     %                            native operators use the code operators.
@@ -82,7 +86,7 @@ classdef GA < ypea.Algorithm
         selection = "roulette"
         selection_pressure = 5
         tournament_size = 3
-        space = "encoded"
+        space = "auto"
         operators = []
         crossover = []
         mutation = []
@@ -99,8 +103,8 @@ classdef GA < ypea.Algorithm
         end
 
         function set.selection(obj, value)
-            if (ischar(value) || isstring(value)) && isscalar(string(value))
-                value = lower(string(value));
+            if ischar(value)
+                value = string(value);
             end
             obj.selection = value;
         end
@@ -120,7 +124,8 @@ classdef GA < ypea.Algorithm
                 "selection must be ""roulette"", ""tournament"" or ""random""");
             check(ypea.internal.is_real(obj.selection_pressure, 0), "selection_pressure must be nonnegative");
             check(ypea.internal.is_int(obj.tournament_size, 1), "tournament_size must be a positive integer");
-            check(any(string(obj.space) == ["encoded", "native"]), "space must be ""encoded"" or ""native""");
+            check(isscalar(string(obj.space)) && any(string(obj.space) == ["auto", "encoded", "native"]), ...
+                "space must be ""auto"", ""encoded"" or ""native""");
             check(isempty(obj.operators) || isstruct(obj.operators), ...
                 "operators must be a struct with one field per variable name, or empty");
             ypea.operators.check_operator(obj.crossover, "crossover", string(obj.space));
@@ -130,15 +135,17 @@ classdef GA < ypea.Algorithm
 
     methods (Access = protected)
         function check_problem(obj, problem)
-            ypea.operators.check_operator(obj.crossover, "crossover", string(obj.space), problem);
-            ypea.operators.check_operator(obj.mutation, "mutation", string(obj.space), problem);
+            space = ypea.operators.resolve_space(obj, problem);
+            ypea.operators.check_operator(obj.crossover, "crossover", space, problem);
+            ypea.operators.check_operator(obj.mutation, "mutation", space, problem);
         end
 
         function initialize(obj)
             obj.pop = obj.sorted(obj.initial_population());
             obj.sigma = obj.mutation_step_size;
             obj.native = [];
-            if string(obj.space) == "native"
+            obj.space_used = ypea.operators.resolve_space(obj, obj.problem);
+            if obj.space_used == "native"
                 obj.native = ypea.operators.NativeOperators(obj.problem, obj.operators, ...
                     "crossover", obj.crossover, "mutation", obj.mutation, "alpha", obj.crossover_inflation, ...
                     "rate", obj.mutation_rate, "sigma", obj.mutation_step_size);

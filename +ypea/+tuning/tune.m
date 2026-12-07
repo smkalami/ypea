@@ -86,6 +86,13 @@ if o.n_jobs > 1 && ~isempty(ver("parallel")) && license("test", "Distrib_Computi
     end
 end
 output = string(o.output);
+% with an output folder, stored runs are recognized by the model too (a few evaluations each)
+models_ = cell(1, numel(problems));
+if strlength(output) > 0
+    for q = 1:numel(problems)
+        models_{q} = ypea.experiment.store.model_fingerprint(problems(q));
+    end
+end
 
 inst_rng = ypea.Rng(ypea.derive_seed(o.seed, 0));  % the instances, the same for every setting
 rng = ypea.Rng(ypea.derive_seed(o.seed, 1));       % the sampled settings
@@ -113,7 +120,7 @@ seen = containers.Map();
             pi_ = instance(pairs(q, 2));
             settings = merged(fixed, configs{pairs(q, 1)}, budget_settings);
             key = ypea.experiment.store.key_hash(struct("algorithm", func2str(make), "settings", settings, ...
-                "problem", names(pi_(1)), "seed", pi_(2)));
+                "problem", names(pi_(1)), "seed", pi_(2), "model", models_{pi_(1)}));
             path = "";
             if strlength(output) > 0
                 path = fullfile(output, "runs", key + ".json");

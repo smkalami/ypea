@@ -105,7 +105,7 @@ classdef (Abstract) AntColony < ypea.Algorithm
         end
 
         function [cons, eta] = construction(obj, problem)
-            [cons, eta] = ypea.internal.construction_tables(problem, obj.heuristic, obj.pheromone, obj.tour, obj.order);
+            [cons, eta] = ypea.internal.construction_tables(problem, obj.heuristic, obj.pheromone, obj.tour, obj.order, obj.short_name);
         end
 
         function check_problem(obj, problem)

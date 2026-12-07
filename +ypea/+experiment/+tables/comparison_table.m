@@ -46,6 +46,9 @@ for i = 1:np
     for j = 1:na
         desc{i, j} = ypea.experiment.tables.describe(samples{i, j}, smaller(i));
         keys(i, j) = desc{i, j}.(stat) * (2 * smaller(i) - 1);  % maximization becomes minimization
+        if desc{i, j}.feasible < desc{i, j}.runs
+            keys(i, j) = Inf;  % a run that found no feasible solution: last on this problem
+        end
     end
 end
 fr = ypea.experiment.stats.friedman(keys);
@@ -95,6 +98,15 @@ for i = 1:np
         end
         rows{end + 1} = row; %#ok<AGROW>
     end
+    feasible = cellfun(@(d) d.feasible, desc(i, :));
+    runs = cellfun(@(d) d.runs, desc(i, :));
+    if any(feasible < runs)
+        row = [cell_(""), cell_("Feasible")];
+        for j = 1:na
+            row(end + 1) = cell_(sprintf("%d of %d", feasible(j), runs(j))); %#ok<AGROW>
+        end
+        rows{end + 1} = row; %#ok<AGROW>
+    end
 end
 notes = strings(1, 0);
 groups(end + 1) = numel(rows) + 1;
@@ -141,6 +153,10 @@ if ~isempty(fr.p)
     notes(end + 1) = sprintf("Friedman test on the %s %s over %d problems: chi2 = %.4g, p = %.3g.%s Post " + ...
         "hoc z test against %s with Holm adjusted p values (Derrac et al. 2011).", stat, string(o.metric), fr.n, ...
         fr.chi2, fr.p, idd, control);
+    if fr.n < 10  % the chi-square approximation needs enough problems
+        notes(end + 1) = sprintf("With %d problems, the p values of the Friedman test are rough: use about 10 " + ...
+            "problems or more for a ranking.", fr.n);
+    end
 end
 data = struct("describe", {desc}, "marks", marks, "friedman", fr, "posthoc", ph, "control", control, ...
     "labels", labels, "problems", problems);

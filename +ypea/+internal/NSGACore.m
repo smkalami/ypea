@@ -6,7 +6,7 @@ classdef (Abstract) NSGACore < ypea.Algorithm
     properties
         crossover = []
         mutation = []
-        space = "encoded"
+        space = "auto"
         operators = []
         max_archive = []
     end
@@ -52,15 +52,16 @@ classdef (Abstract) NSGACore < ypea.Algorithm
 
         function initialize(obj)
             [cx_, mut_] = obj.default_operators();
-            if ~isempty(obj.crossover) && string(obj.space) == "encoded"
+            obj.space_used = ypea.operators.resolve_space(obj, obj.problem);
+            if ~isempty(obj.crossover) && obj.space_used == "encoded"
                 cx_ = obj.crossover;
             end
-            if ~isempty(obj.mutation) && string(obj.space) == "encoded"
+            if ~isempty(obj.mutation) && obj.space_used == "encoded"
                 mut_ = obj.mutation;
             end
             obj.cx = cx_;
             obj.mut = mut_;
-            if string(obj.space) == "native"
+            if obj.space_used == "native"
                 [obj.cross_fn, obj.mutate_fn] = ypea.operators.native_variation(obj.problem, obj.operators, ...
                     obj.crossover, obj.mutation, @(a, b, r) cx_.apply(a, b, r), @(a, r) mut_.apply(a, r));
             else

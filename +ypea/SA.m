@@ -35,7 +35,11 @@ classdef SA < ypea.Algorithm
     %                            code units (default 0.1).
     %   mutation_step_size_damp  The step size is multiplied by this after
     %                            every iteration (default 0.99).
-    %   space                    "encoded" (default) moves in the [0, 1] codes.
+    %   space                    "auto" (the default) chooses "native" when
+    %                            every variable is a permutation, selection or
+    %                            partition type, or when the operator settings
+    %                            ask for it, and "encoded" otherwise.
+    %                            "encoded" moves in the [0, 1] codes.
     %                            "native" applies the native mutation of each
     %                            variable type, and types without one use the
     %                            Gaussian move.
@@ -47,8 +51,9 @@ classdef SA < ypea.Algorithm
     %   mutation                 A ypea.operators.Mutation in place of the
     %                            Gaussian move, for example
     %                            ypea.operators.PolynomialMutation(). A code
-    %                            operator needs space="encoded", a native one
-    %                            (NativeMutation) needs space="native" and
+    %                            operator needs space="encoded" or "auto", a
+    %                            native one (NativeMutation) needs
+    %                            space="native" or "auto" and
     %                            replaces the move of the variable types it
     %                            lists. Empty (default) keeps the default moves.
     %   pop_size                 Number of solutions (default 10), and the common
@@ -71,7 +76,7 @@ classdef SA < ypea.Algorithm
         mutation_rate = 0.1
         mutation_step_size = 0.1
         mutation_step_size_damp = 0.99
-        space = "encoded"
+        space = "auto"
         operators = []
         mutation = []
     end
@@ -102,8 +107,8 @@ classdef SA < ypea.Algorithm
             check(ypea.internal.is_real(obj.mutation_step_size, 0), "mutation_step_size must be nonnegative");
             check(ypea.internal.is_real(obj.mutation_step_size_damp, 0) && obj.mutation_step_size_damp > 0, ...
                 "mutation_step_size_damp must be positive");
-            check(isscalar(string(obj.space)) && any(string(obj.space) == ["encoded", "native"]), ...
-                "space must be ""encoded"" or ""native""");
+            check(isscalar(string(obj.space)) && any(string(obj.space) == ["auto", "encoded", "native"]), ...
+                "space must be ""auto"", ""encoded"" or ""native""");
             check(isempty(obj.operators) || isstruct(obj.operators), ...
                 "operators must be a struct with one field per variable name, or empty");
             ypea.operators.check_operator(obj.mutation, "mutation", string(obj.space));
@@ -116,7 +121,7 @@ classdef SA < ypea.Algorithm
         end
 
         function check_problem(obj, problem)
-            ypea.operators.check_operator(obj.mutation, "mutation", string(obj.space), problem);
+            ypea.operators.check_operator(obj.mutation, "mutation", ypea.operators.resolve_space(obj, problem), problem);
         end
 
         function initialize(obj)
@@ -127,7 +132,8 @@ classdef SA < ypea.Algorithm
             obj.temp_damp = (obj.final_temp / obj.initial_temp) ^ (1 / steps);
             obj.sigma = obj.mutation_step_size;
             obj.native = [];
-            if string(obj.space) == "native"
+            obj.space_used = ypea.operators.resolve_space(obj, obj.problem);
+            if obj.space_used == "native"
                 obj.native = ypea.operators.NativeOperators(obj.problem, obj.operators, ...
                     "mutation", obj.mutation, "rate", obj.mutation_rate, "sigma", obj.mutation_step_size);
             end

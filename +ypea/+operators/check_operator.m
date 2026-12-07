@@ -1,7 +1,7 @@
 function check_operator(op, kind, space, problem)
 %CHECK_OPERATOR Check that op is a kind ("crossover" or "mutation") operator that fits.
 %   ypea.operators.check_operator(op, kind, space, problem) checks the
-%   algorithm's space ("encoded" or "native") and, when given, the problem.
+%   algorithm's space ("auto", "encoded" or "native") and, when given, the problem.
 %   An empty op passes.
 if isempty(op)
     return
@@ -17,11 +17,11 @@ if ~isa(op, base) || ~isscalar(op)
     error("ypea:settings", "%s must be a %s (for example ypea.operators.%s) or empty, got a %s.", ...
         kind, base, example, class(op));
 end
-if op.space == "native" && space ~= "native"
-    error("ypea:settings", "%s works on native values, so it needs space=""native"".", op.describe());
+if op.space == "native" && space == "encoded"
+    error("ypea:settings", "%s works on native values, so it needs space=""native"" or ""auto"".", op.describe());
 end
 if op.space == "code" && space == "native"
-    error("ypea:settings", "%s works on the [0, 1] codes, so it needs space=""encoded"" (the default).", op.describe());
+    error("ypea:settings", "%s works on the [0, 1] codes, so it needs space=""encoded"" or ""auto"".", op.describe());
 end
 if op.space == "native" && nargin >= 4 && ~isempty(problem)
     classes = cellfun(@class, problem.vars, "UniformOutput", false);

@@ -84,7 +84,7 @@ classdef GRASP < ypea.internal.LocalSearch
 
         function [cons, tables] = construction(obj, problem)
             [cons, tables] = ypea.internal.construction_tables(problem, obj.heuristic, obj.pheromone, ...
-                obj.tour, obj.order);
+                obj.tour, obj.order, obj.short_name);
         end
 
         function check_problem(obj, problem)

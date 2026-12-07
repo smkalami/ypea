@@ -35,7 +35,10 @@ classdef Construction < handle
     end
 
     methods
-        function obj = Construction(problem, pheromone, tour, order)
+        function obj = Construction(problem, pheromone, tour, order, algorithm)
+            if nargin < 5 || isempty(algorithm)
+                algorithm = "The ant colony algorithms and GRASP";  % named in the error messages
+            end
             if nargin < 2
                 pheromone = "successor";
             end
@@ -50,12 +53,12 @@ classdef Construction < handle
                 var = problem.vars{v};
                 a = problem.starts(v);
                 if isa(var, "ypea.Real") || isa(var, "ypea.FixedSum")
-                    error("ypea:settings", "%s: ant colony algorithms build discrete solutions and do not " + ...
-                        "support %s variables. Use ACOR for continuous problems.", var.name, ...
-                        extractAfter(string(class(var)), "ypea."));
+                    error("ypea:settings", "%s builds discrete solutions and does not accept the %s " + ...
+                        "variable ""%s"". For real or fixed-sum variables use ACOR, L-SHADE, DE or GA, " + ...
+                        "or a local search method.", algorithm, extractAfter(string(class(var)), "ypea."), var.name);
                 end
                 if isa(var, "ypea.Integer")
-                    obj.add(values_part(var, a), var.name);
+                    obj.add(values_part(var, a, algorithm), var.name);
                     continue
                 end
                 for r = 1:var.rows
@@ -266,13 +269,14 @@ part.steps = part.k;
 part.choices = part.n - (part.k - 1) / 2;
 end
 
-function part = values_part(var, a)
+function part = values_part(var, a, algorithm)
 part = base_part("values", var, a, a + var.code_size - 1);
 part.width = var.ub - var.lb + 1;  % a row, in code order
 d = numel(part.width);
 top = max(part.width);
 ypea.internal.check(d * top <= ypea.internal.Construction.max_table, sprintf( ...
-    "%s: too many integer values for an ant colony table (%d components x %d values).", var.name, d, top));
+    "%s: the integer variable ""%s"" has too many values for a construction table (%d components x %d " + ...
+    "values). Use a smaller range, or an algorithm that searches the codes, such as GA or DE.", algorithm, var.name, d, top));
 part.shape = [d, top];
 part.user_shape = [d, top];
 part.allowed = (1:top) <= part.width';
