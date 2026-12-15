@@ -27,11 +27,3 @@ references:
     year: 2020
     doi: "10.5281/zenodo.24840980"
     repository-code: "https://github.com/smkalami/ypea"
-  - type: software
-    title: "YPEA: Yarpiz Evolutionary Algorithms for Python"
-    authors:
-      - family-names: "Kalami Heris"
-        given-names: "Mostapha"
-    version: 1.1.0
-    doi: "10.5281/zenodo.24932894"
-    repository-code: "https://github.com/smkalami/ypea-python"
