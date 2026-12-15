@@ -16,12 +16,6 @@ z(control) = NaN;
 p(control) = NaN;
 holm = nan(1, k);
 others = setdiff(1:k, control);
-[~, order] = sort(p(others));  % stable, as Python's sorted
-running = 0;
-for j = 1:numel(order)
-    i = others(order(j));
-    running = max(running, (k - j) * p(i));
-    holm(i) = min(1, running);
-end
+holm(others) = ypea.experiment.stats.holm(p(others));
 out = struct("z", z, "p", p, "holm", holm);
 end

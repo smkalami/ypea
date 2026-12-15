@@ -211,6 +211,136 @@ classdef Report < handle
                 "fmt", o.fmt, "metric", obj.shown(o.metric));
         end
 
+        function t = pairwise(obj, problem, varargin)
+            %PAIRWISE All pairs of algorithms on one problem, a ypea.experiment.Table.
+            %   t = report.pairwise(problem, metric="error", alpha=0.05)
+            %   The Wilcoxon rank sum p value of each pair, its Holm adjusted p value
+            %   over all pairs, and the A12 effect size with its label (Vargha and
+            %   Delaney 2000). A note gives the Kruskal-Wallis test over all
+            %   algorithms. Use it when no single algorithm is the control.
+            o = ypea.internal.parse_args(varargin, strings(1, 0), struct("metric", "error", "alpha", 0.05), ...
+                "Report.pairwise");
+            samples = cell(1, numel(obj.labels));
+            for j = 1:numel(obj.labels)
+                samples{j} = obj.values(obj.labels(j), problem, o.metric);
+            end
+            t = ypea.experiment.tables.pairwise_table(samples, obj.labels, obj.smaller_is_better(problem, o.metric), ...
+                o.alpha, problem);
+        end
+
+        function e = evals_to_target(obj, label, problem, target, varargin)
+            %EVALS_TO_TARGET Evaluations each run needed to reach a target, a column (Inf when never).
+            %   e = report.evals_to_target(label, problem, target, metric="error")
+            %   A run reaches the target when its value of metric is at least as good:
+            %   an error or IGD at or below it, a hypervolume at or above it, an
+            %   objective value at or beyond it in the problem's sense. With one
+            %   objective only feasible solutions count, and the evaluation is exact.
+            %   With several objectives it is the first checkpoint at which the target
+            %   was met, so it is as fine as the checkpoints.
+            o = ypea.internal.parse_args(varargin, strings(1, 0), struct("metric", "error"), "Report.evals_to_target");
+            key = obj.key(problem, o.metric);
+            smaller = obj.smaller_is_better(problem, o.metric);
+            recs = obj.records(label, problem);
+            e = inf(numel(recs), 1);
+            for k = 1:numel(recs)
+                r = recs{k};
+                if any(key == ["igd", "hypervolume"])
+                    cp = r.checkpoints;
+                    if isempty(cp)
+                        error("ypea:settings", "the runs on %s have no checkpoints (they need max_nfe)", problem);
+                    end
+                    nfe = nums(cp.nfe);
+                    f = nums(cp.(key));
+                elseif isfield(r.result, "feasible_trace") && ~isempty(r.result.feasible_trace)
+                    nfe = nums(r.result.feasible_trace.nfe);
+                    f = nums(r.result.feasible_trace.obj_value);
+                else  % a run stored without it
+                    ok = nums(r.result.trace.violation) <= 0;
+                    nfe = nums(r.result.trace.nfe);
+                    f = nums(r.result.trace.obj_value);
+                    nfe = nfe(ok);
+                    f = f(ok);
+                end
+                if key == "error"
+                    f = obj.floor_(abs(f - num(obj.problem_meta(char(problem)).optimum)));
+                end
+                if smaller
+                    first = find(f <= target, 1);
+                else
+                    first = find(f >= target, 1);
+                end
+                if ~isempty(first)
+                    e(k) = nfe(first);
+                end
+            end
+        end
+
+        function t = fixed_target(obj, target, varargin)
+            %FIXED_TARGET Fixed-target table, a ypea.experiment.Table.
+            %   t = report.fixed_target(target, metric="error", fmt="%.4g")
+            %   For each algorithm and problem, how many runs reached target and the
+            %   expected running time (ERT): the evaluations spent by all runs divided
+            %   by the number of runs that reached the target (Auger and Hansen 2005).
+            %   The lowest ERT is in bold. target is one number for all problems, or a
+            %   containers.Map or struct from problem name to number. See
+            %   evals_to_target for when a run reaches the target.
+            %
+            %   Auger, A. and Hansen, N. (2005). Performance evaluation of an advanced
+            %   local search evolutionary algorithm. IEEE Congress on Evolutionary
+            %   Computation, 1777 to 1784.
+            o = ypea.internal.parse_args(varargin, strings(1, 0), struct("metric", "error", "fmt", "%.4g"), ...
+                "Report.fixed_target");
+            np = numel(obj.problems);
+            na = numel(obj.labels);
+            targets = zeros(1, np);
+            missing = strings(1, 0);
+            for i = 1:np
+                p = obj.problems(i);
+                if isnumeric(target)
+                    targets(i) = target;
+                elseif isa(target, "containers.Map") && isKey(target, char(p))
+                    targets(i) = target(char(p));
+                elseif isstruct(target) && isfield(target, char(p))
+                    targets(i) = target.(char(p));
+                else
+                    missing(end + 1) = p; %#ok<AGROW>
+                end
+            end
+            if ~isempty(missing)
+                error("ypea:settings", "target has no value for %s", strjoin(missing, ", "));
+            end
+            hits = cell(np, na);
+            spent = cell(np, na);
+            for i = 1:np
+                for j = 1:na
+                    hits{i, j} = obj.evals_to_target(obj.labels(j), obj.problems(i), targets(i), "metric", o.metric);
+                    recs = obj.records(obj.labels(j), obj.problems(i));
+                    spent{i, j} = cellfun(@(r) num(r.result.nfe), recs(:));
+                end
+            end
+            t = ypea.experiment.tables.fixed_target_table(hits, spent, obj.labels, obj.problems, targets, ...
+                obj.shown(o.metric), o.fmt);
+        end
+
+        function ax = plot_ecdf(obj, problem, target, varargin)
+            %PLOT_ECDF The share of runs of each algorithm that reached a target, against the evaluations.
+            %   ax = report.plot_ecdf(problem, target, metric="error", ax=[])
+            %   The empirical cumulative distribution of evals_to_target. A curve that
+            %   rises earlier and higher is better.
+            o = ypea.internal.parse_args(varargin, strings(1, 0), struct("metric", "error", "ax", []), ...
+                "Report.plot_ecdf");
+            hits = {};
+            top = 1;
+            for a = obj.labels
+                recs = obj.records(a, problem);
+                if ~isempty(recs)
+                    hits = [hits, {char(a), obj.evals_to_target(a, problem, target, "metric", o.metric)}]; %#ok<AGROW>
+                    top = max([top, cellfun(@(r) num(r.result.nfe), recs)]);
+                end
+            end
+            ax = ypea.plot.ecdf(hits, top, "ax", o.ax, "title", sprintf("%s, target %g", problem, target));
+        end
+
         function ax = plot_convergence(obj, problem, varargin)
             %PLOT_CONVERGENCE Median (or mean) best value against evaluations, with a 25 to 75 percent band.
             %   ax = report.plot_convergence(problem, metric="error", center="median", log=[], ax=[])

@@ -707,7 +707,8 @@ classdef (Abstract) Algorithm < matlab.mixin.Copyable
                 % sorted by the objectives, the first one first, each as "smaller is better"
                 [~, order] = sortrows(obj.problem.comparator.sign .* a.F);
                 X = a.X(order, :);
-                front_ = ypea.Front(X, a.F(order, :), a.V(order), obj.problem.decode(X));
+                front_ = ypea.Front(X, a.F(order, :), a.V(order), obj.problem.decode(X), ...
+                    obj.problem.comparator.sense);
             end
             evaluations = [];
             if iscell(ev.log)

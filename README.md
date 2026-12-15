@@ -6,7 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24840979.svg)](https://doi.org/10.5281/zenodo.24840979)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Define your optimization problem once. Solve it with any of 34 metaheuristics.**
+**Define your optimization problem once. Solve it with any of 30+ metaheuristics.**
 
 Genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and
 more all take the same problem and return the same result. Switching methods is one line, so you
@@ -30,7 +30,7 @@ The documentation covers both YPEA for MATLAB and YPEA for Python.
 
 MATLAB R2021a or newer (tested on R2026b). No other toolbox is needed.
 
-- **Toolbox file:** download `ypea-2.1.0.mltbx` from the
+- **Toolbox file:** download `ypea-2.2.0.mltbx` from the
   [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB.
 - **From the source:** clone this repository and add its folder (the one that holds `+ypea`)
   to the path:
@@ -66,8 +66,10 @@ without a connection.
 
 ## Why YPEA
 
-- **Every algorithm solves every problem.** Real, integer, binary, permutation, selection,
-  partition and fixed sum variables work with all 34 algorithms.
+- **One problem model for every algorithm.** Real, integer, binary, permutation, selection,
+  partition and fixed sum variables are all encoded in [0, 1], so an algorithm made for real
+  vectors also solves orders, selections and groupings. Only the three ant colony methods and
+  GRASP, which build discrete solutions, do not take real and fixed sum variables.
   [Problems and variables](https://smkalami.github.io/ypea-docs/guide/problems/)
 - **Constraints built in.** Return `[f, g]` and YPEA applies Deb's feasibility rules, or a
   penalty if you prefer. Equality constraints too.
@@ -97,7 +99,8 @@ without a connection.
 
 ## The algorithms
 
-All 34 algorithms, plus two ways to combine them:
+More than 30 metaheuristics, three reference methods for comparisons (Hill Climbing, Nelder-Mead
+and Random Search), and two ways to combine them:
 
 | Abbreviation | Full name | MATLAB class | Family |
 |---|---|---|---|
@@ -122,7 +125,6 @@ All 34 algorithms, plus two ways to combine them:
 | AS | [Ant System (with Elitist and Rank-Based AS)](https://smkalami.github.io/ypea-docs/algorithms/ant-system/) | `ypea.AntSystem` | Ant colonies (discrete problems) |
 | ACS | [Ant Colony System](https://smkalami.github.io/ypea-docs/algorithms/ant-colony-system/) | `ypea.AntColonySystem` | Ant colonies (discrete problems) |
 | MMAS | [MAX-MIN Ant System](https://smkalami.github.io/ypea-docs/algorithms/max-min-ant-system/) | `ypea.MaxMinAntSystem` | Ant colonies (discrete problems) |
-| HC | [Hill Climbing](https://smkalami.github.io/ypea-docs/algorithms/hill-climbing/) | `ypea.HillClimbing` | Local search |
 | TS | [Tabu Search](https://smkalami.github.io/ypea-docs/algorithms/tabu-search/) | `ypea.TabuSearch` | Local search |
 | VNS | [Variable Neighborhood Search](https://smkalami.github.io/ypea-docs/algorithms/vns/) | `ypea.VNS` | Local search |
 | ILS | [Iterated Local Search](https://smkalami.github.io/ypea-docs/algorithms/ils/) | `ypea.ILS` | Local search |
@@ -133,6 +135,7 @@ All 34 algorithms, plus two ways to combine them:
 | MOEA/D | [Multi-Objective Evolutionary Algorithm Based on Decomposition](https://smkalami.github.io/ypea-docs/algorithms/moead/) | `ypea.MOEAD` | Multiple objectives |
 | MOPSO | [Multi-Objective Particle Swarm Optimization](https://smkalami.github.io/ypea-docs/algorithms/mopso/) | `ypea.MOPSO` | Multiple objectives |
 | SPEA2 | [Strength Pareto Evolutionary Algorithm 2](https://smkalami.github.io/ypea-docs/algorithms/spea2/) | `ypea.SPEA2` | Multiple objectives |
+| HC | [Hill Climbing](https://smkalami.github.io/ypea-docs/algorithms/hill-climbing/) | `ypea.HillClimbing` | Reference methods |
 | RS | [Random Search](https://smkalami.github.io/ypea-docs/algorithms/random-search/) | `ypea.RandomSearch` | Reference methods |
 | NM | [Nelder-Mead Simplex](https://smkalami.github.io/ypea-docs/algorithms/nelder-mead/) | `ypea.NelderMead` | Reference methods |
 | Sequence | [Several algorithms one after another on one budget](https://smkalami.github.io/ypea-docs/algorithms/sequence/) | `ypea.Sequence` | Hybrids |
@@ -190,7 +193,7 @@ Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin
 
 If YPEA helps your research, please cite it:
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.1.0, 2026. https://doi.org/10.5281/zenodo.24840979
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.2.0, 2026. https://doi.org/10.5281/zenodo.24840979
 
 [Citing](https://smkalami.github.io/ypea-docs/citing/) also gives the citation of the Python
 library and of version 1.1.
