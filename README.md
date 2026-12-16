@@ -176,12 +176,23 @@ To keep using version 1.1, get it from
 [release v1.1](https://github.com/smkalami/ypea/releases/tag/v1.1). The two versions have
 different add-on identifiers, so both can be installed at the same time.
 
-## YPEA for Python
+## The YPEA ecosystem
 
-The same library is also available for Python, with the same algorithms, settings and defaults:
-[YPEA for Python](https://github.com/smkalami/ypea-python) (`pip install ypea`). Indices are 1
-based in MATLAB and 0 based in Python, and each language uses its own random numbers, so the same
-seed gives different runs.
+YPEA is a set of separate projects that share one design. Each has its own releases.
+
+| Project | Links |
+|---|---|
+| YPEA for Python, the library | [GitHub](https://github.com/smkalami/ypea-python), [PyPI](https://pypi.org/project/ypea/), DOI [10.5281/zenodo.24744973](https://doi.org/10.5281/zenodo.24744973) |
+| YPEA for MATLAB, the toolbox | [GitHub](https://github.com/smkalami/ypea), DOI [10.5281/zenodo.24840979](https://doi.org/10.5281/zenodo.24840979) |
+| YPEA Studio, the browser app | [ypea.yarpiz.com](https://ypea.yarpiz.com/), [GitHub](https://github.com/smkalami/ypea-studio), DOI [10.5281/zenodo.25031349](https://doi.org/10.5281/zenodo.25031349) |
+| Documentation for Python and MATLAB | [smkalami.github.io/ypea-docs](https://smkalami.github.io/ypea-docs/) |
+
+Each DOI covers all versions of its project.
+
+## MATLAB and Python
+
+Indices are 1 based in MATLAB and 0 based in Python, and each language uses its own random
+numbers, so the same seed gives different runs.
 
 ## Author
 
